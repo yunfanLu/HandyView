@@ -26,7 +26,9 @@ jobs:
             libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
             libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
             libxcb-xkb1 libxkbcommon-x11-0 \
-            libva2 libva-drm2 libva-x11-2 libavcodec-dev
+            libva2 libva-drm2 libva-x11-2 libavcodec-dev \
+            libpulse0 libpulse-mainloop-glib0 libglib2.0-0 \
+            libgstreamer1.0-0 libgstreamer-plugins-base1.0-0
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
