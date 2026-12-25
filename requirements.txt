@@ -1,3 +1,3 @@
 Pillow
 imagehash
-pyqt5
+PySide6

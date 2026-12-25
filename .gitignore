@@ -1,6 +1,8 @@
 history.txt
 history_crop.txt
-*.png
+# Runtime-generated screenshots/exported images are ignored at the repo root.
+# Note: already-tracked brand/docs PNGs (icon*.png, assets/, docs/imgs/, icons/) remain tracked.
+/*.png
 version.py
 
 # template

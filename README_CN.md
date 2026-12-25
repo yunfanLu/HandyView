@@ -4,24 +4,34 @@
 
 ## <div align="center"><b><a href="README.md">English</a> | <a href="README_CN.md">简体中文</a></b></div>
 
+> ✅ **本 Fork 的首要目标是“保证开箱即用的兼容性”**：在现代操作系统与新版 Python 上仍能直接运行。已完成并验证：
+>
+> - **界面框架 PyQt5 → PySide6（Qt6）**：消除 PyQt5 在新环境下无预编译包 / 无法构建的问题；
+> - **原生支持 Windows 11 on ARM64（骁龙）**：使用 ARM64 原生 Python 3.12 + PySide6，不再依赖会段错误的 x64 模拟层 Qt5；同时兼容 x64 Windows、macOS 与 Linux；
+> - **适配新版依赖**：Pillow 13（`Image.Resampling`）、NumPy 2、Qt6 Multimedia 等 API 变更；
+> - **启动更健壮**：无图片/空文件夹也能正常打开主窗口，新增 `运行HandyView.bat` 与 `HandyView.vbs` 一键启动；
+> - 已通过 `compileall` 语法检查与离屏冒烟测试（启动、翻页、缩放、切换标签、双栏对比）。
+>
+> 运行环境：**Python 3.10 – 3.13**，依赖见 [`requirements.txt`](./requirements.txt)（`PySide6`、`Pillow`、`imagehash`）。
+
+> 🍴 **维护中的 Fork**：本仓库 fork 自原作者 [xinntao/HandyView](https://github.com/xinntao/HandyView)。上游项目已多年未维护，此 fork 由 [**@yunfanLu**](https://github.com/yunfanLu) 继续维护，后续会跟进 Issue、依赖升级与打包发布。原项目的功能、图标与代码版权归原作者所有，本仓库沿用 MIT 协议。
+
 <div align="center">
 
-[![download](https://img.shields.io/github/downloads/xinntao/HandyView/total)](https://github.com/xinntao/HandyView/releases)
-![visitors](https://visitor-badge.glitch.me/badge?page_id=xinntao/HandyView)
+[![download](https://img.shields.io/github/downloads/yunfanLu/HandyView/total)](https://github.com/yunfanLu/HandyView/releases)
+![visitors](https://visitor-badge.glitch.me/badge?page_id=yunfanLu/HandyView)
+[![license](https://img.shields.io/github/license/yunfanLu/HandyView)](https://github.com/yunfanLu/HandyView/blob/master/LICENSE)
+[![fork](https://img.shields.io/badge/fork-xinntao%2FHandyView-blue)](https://github.com/xinntao/HandyView)
 [![PyPI](https://img.shields.io/pypi/v/handyview)](https://pypi.org/project/handyview/)
-[![license](https://img.shields.io/github/license/xinntao/HandyView)](https://github.com/xinntao/HandyView/blob/master/LICENSE)
-[![python lint](https://github.com/xinntao/HandyView/actions/workflows/pylint.yml/badge.svg)](https://github.com/xinntao/HandyView/blob/master/.github/workflows/pylint.yml)
-[![Publish-pip](https://github.com/xinntao/HandyView/actions/workflows/publish-pip.yml/badge.svg)](https://github.com/xinntao/HandyView/blob/master/.github/workflows/publish-pip.yml)
-[![Release](https://github.com/xinntao/HandyView/actions/workflows/release.yml/badge.svg)](https://github.com/xinntao/HandyView/blob/master/.github/workflows/release.yml)
 
 </div>
 
 <div align="center">
 
-  🔻[**下载安装文件**](https://github.com/xinntao/HandyView/releases) **|** 🔧[**安装**](#-安装) **|** 📕[**使用说明**](docs)
+  🔻[**下载安装文件（Fork 版）**](https://github.com/yunfanLu/HandyView/releases) **|** 🔧[**安装**](#-安装) **|** 📕[**使用说明**](docs) **|** 🧬[**上游原项目**](https://github.com/xinntao/HandyView)
 </div>
 
-HandyView 是一款基于 PyQt5 开发的方便的图像查看和比对工具
+HandyView 是一款基于 PySide6（Qt6，早期版本基于 PyQt5）开发的方便的图像查看和比对工具
 
 ---
 
@@ -34,13 +44,13 @@ HandyView 是一款基于 PyQt5 开发的方便的图像查看和比对工具
 
 ### <img src="https://upload.wikimedia.org/wikipedia/commons/8/8d/Windows_darkblue_2012.svg" alt="Windows" height="28">
 
-1. Download the pre-compiled executable zip file from the [release page](https://github.com/xinntao/HandyView/releases).
+1. 从本 Fork 的 [release 页面](https://github.com/yunfanLu/HandyView/releases) 下载预编译的可执行文件压缩包（Fork 初期可能尚未发布新 exe，可先用下文的 Python 源码方式运行；旧版安装包仍可在[上游 release](https://github.com/xinntao/HandyView/releases) 下载）。
 2. Unzip the file
 3. Set HandyView as the default image viewer, so that you can **double-click the image to open** HandyView.
 
 ### <img src="https://user-images.githubusercontent.com/11482921/171234862-5a54e430-7c07-4976-9ac8-ce8dbf520a17.png" alt="MacOS" height="24">
 
-1. Download the handyviewer.dmg from the [release page](https://github.com/xinntao/HandyView/releases) and install.
+1. Download the handyviewer.dmg from the [fork release page](https://github.com/yunfanLu/HandyView/releases) (or the [upstream release page](https://github.com/xinntao/HandyView/releases) for older builds) and install.
 2. If you fail to install the app, you may first need to [disable gatekeeper](https://disable-gatekeeper.github.io/) first. You should be aware of the risk of [disabling gatekeeper](https://disable-gatekeeper.github.io/).
 3. Set HandyView as the default image viewer (use `cmd+i`), so that you can **double-click the image to open** HandyView.
 
@@ -48,7 +58,7 @@ HandyView 是一款基于 PyQt5 开发的方便的图像查看和比对工具
 
 I used the early version of HandyView on Ubuntu. The current version is not tested on Ubuntu and may be out-of-date.
 
-1. Clone this repo `git clone https://github.com/xinntao/HandyView.git`
+1. Clone this repo `git clone https://github.com/yunfanLu/HandyView.git`
 1. How to double click to open an image
     1. Modify the HandyView.desktop file - *Exec & Icon*
     1. Copy the .desktop file to `/usr/share/applications`
@@ -64,7 +74,7 @@ For python user, you can also launch HandyView from the command line:
 1. Clone repo and install dependent packages
 
     ```bash
-    git clone https://github.com/xinntao/HandyView.git
+    git clone https://github.com/yunfanLu/HandyView.git
     cd HandyView
     pip install -r requirements.txt
     ```
@@ -74,6 +84,16 @@ For python user, you can also launch HandyView from the command line:
     ```bash
     python -m handyview.handyviewer [image_path]
     ```
+
+> **Windows 11 on ARM（骁龙 / ARM64）说明**：PyQt5 只提供 x64 的 Qt 5.15.2 二进制，在 ARM64 Windows 的 x64 模拟层下创建 `QApplication` 会直接段错误；PyQt5 也没有 ARM64 wheel（源码编译需要本机 Qt/qmake）。本仓库已将界面层迁移到 **PySide6（Qt6，提供 ARM64 原生 wheel）**。推荐用 uv 建立 ARM64 环境：
+>
+> ```powershell
+> uv venv --python cpython-3.12.15-windows-aarch64-none .venv
+> uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+> .venv\Scripts\python.exe -m handyview.handyviewer [image_path]
+> ```
+>
+> 也可以直接双击仓库根目录的 **`运行HandyView.bat`**（自动建环境，带控制台日志），或用无控制台窗口的 **`HandyView.vbs`**；两者都支持把图片/文件夹拖到图标上打开。
 
 ## :sparkles: 特性
 
@@ -138,6 +158,7 @@ For Windows and MacOS users, you can find the instructions of compiling the exec
 
 ## :books: References
 
+- [Qt for Python (PySide6) doc](https://doc.qt.io/qtforpython-6/)
 - [Qt5 doc](https://doc.qt.io/qt-5/)
 - [PyQt5 doc](https://doc.qt.io/qtforpython/api.html)
 - [Qt Key](https://doc.qt.io/archives/qtjambi-4.5.2_01/com/trolltech/qt/core/Qt.Key.html)

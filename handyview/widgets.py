@@ -3,9 +3,9 @@ Include customized widgets used in HandyView.
 """
 
 import os
-from PyQt5 import QtCore
-from PyQt5.QtGui import QColor, QFont, QIcon, QPixmap
-from PyQt5.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout
+from PySide6 import QtCore
+from PySide6.QtGui import QColor, QFont, QIcon, QPixmap
+from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout
 
 from handyview.utils import ROOT_DIR
 
@@ -36,11 +36,9 @@ def show_msg(icon='Information', title='Title', text='Message', timeout=None):
     msg.setText(text)
 
     if timeout is not None:
-        timer = QtCore.QTimer(msg)
-        timer.singleShot(timeout * 1000, msg.close)
-        timer.start()
+        QtCore.QTimer.singleShot(int(timeout * 1000), msg.close)
 
-    msg.exec_()
+    msg.exec()
 
 
 class ColorLabel(QLabel):

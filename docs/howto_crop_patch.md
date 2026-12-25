@@ -1,6 +1,6 @@
 # 如何利用 HandyView 裁剪 patch
 
-<a href="https://github.com/xinntao/HandyView"><img src="../icon_text.png" height=40></a>
+<a href="https://github.com/yunfanLu/HandyView"><img src="../icon_text.png" height=40></a>
 
 ## 目的
 
@@ -14,7 +14,7 @@
 1. 使用 HandyView 裁剪出所需的 patch (图像块)
 2. 将裁剪好的图片放入 PPT 中，进行排版。PPT 排版很灵活，你可以按照你想要的方式进行排版，或者添加文字、注释等
 
-下面按照步骤讲解如何使用 [HandyView](https://github.com/xinntao/HandyView) 来裁剪 patch (图像块)。
+下面按照步骤讲解如何使用 [HandyView](https://github.com/yunfanLu/HandyView) 来裁剪 patch (图像块)。
 
 ## 裁剪步骤
 

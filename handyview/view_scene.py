@@ -2,10 +2,10 @@
 We use the Graphics View Framework (https://doc.qt.io/qt-5/graphicsview.html)
 for our HandyView.
 """
-from PyQt5 import QtCore
-from PyQt5.QtCore import QPoint, QRect, QSize
-from PyQt5.QtGui import QColor, QFont, QFontMetrics, QTransform
-from PyQt5.QtWidgets import QApplication, QGraphicsScene, QGraphicsView, QRubberBand
+from PySide6 import QtCore
+from PySide6.QtCore import QPoint, QRect, QSize
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QTransform
+from PySide6.QtWidgets import QApplication, QGraphicsScene, QGraphicsView, QRubberBand
 
 
 class HVView(QGraphicsView):
@@ -14,7 +14,7 @@ class HVView(QGraphicsView):
     Ref:
     Selection Rect: https://stackoverflow.com/questions/47102224/pyqt-draw-selection-rectangle-over-picture
     """
-    zoom_signal = QtCore.pyqtSignal(float)
+    zoom_signal = QtCore.Signal(float)
 
     def __init__(self, scene, parent=None, show_info=True):
         super(HVView, self).__init__(scene, parent)
@@ -43,7 +43,7 @@ class HVView(QGraphicsView):
         # indicate whether rubber band could be changed under mouseMoveEvent
         self.rubber_band_changable = False
         self.rect_top_left = (0, 0)
-        self.setViewportUpdateMode(0)
+        self.setViewportUpdateMode(QGraphicsView.MinimalViewportUpdate)
 
     def set_shown_text(self, text, color='green'):
         # text is a list, each item will be shown in a line
@@ -67,14 +67,15 @@ class HVView(QGraphicsView):
         modifiers = QApplication.keyboardModifiers()
         if modifiers == QtCore.Qt.ShiftModifier:
             # Show rubber band
-            self.rubber_band_origin = event.pos()
+            event_pos = event.position().toPoint()
+            self.rubber_band_origin = event_pos
             self.rubber_band.setGeometry(QRect(self.rubber_band_origin, QSize()))
             self.rubber_band.show()
             self.rubber_band_changable = True
 
             # Show selection rect position
             if self.show_info:
-                scene_pos = self.mapToScene(event.pos())  # convert to scene position
+                scene_pos = self.mapToScene(event_pos)  # convert to scene position
                 x_scene, y_scene = scene_pos.x(), scene_pos.y()
                 self.show_rect_position(x_scene, y_scene, x_scene, y_scene)
         else:
@@ -82,19 +83,24 @@ class HVView(QGraphicsView):
 
     def focusInEvent(self, event):
         self.set_shown_text(text=None, color='red')
-        self.scene().update()  # update the shown text
+        scene = self.scene()
+        if scene is not None:
+            scene.update()  # update the shown text
 
     def focusOutEvent(self, event):
         self.set_shown_text(text=None, color='green')
-        self.scene().update()  # update the shown text
+        scene = self.scene()
+        if scene is not None:
+            scene.update()  # update the shown text
 
     def mouseMoveEvent(self, event):
         """Only works when mouse button is pressed.
         TODO: how to work when there is no mouse button is pressed.
         """
         # Show mouse position and color when mouse move with button pressed
+        event_pos = event.position().toPoint()
         if self.show_info:
-            scene_pos = self.mapToScene(event.pos())
+            scene_pos = self.mapToScene(event_pos)
             x_scene, y_scene = scene_pos.x(), scene_pos.y()
             self.show_mouse_position(x_scene, y_scene)
             self.show_mouse_color(x_scene, y_scene)
@@ -109,7 +115,7 @@ class HVView(QGraphicsView):
                     self.show_rect_position(ori_x_scene, ori_y_scene, x_scene, y_scene)
                 # Show rubber band
                 if self.rubber_band_changable:
-                    self.rubber_band.setGeometry(QRect(self.rubber_band_origin, event.pos()).normalized())
+                    self.rubber_band.setGeometry(QRect(self.rubber_band_origin, event_pos).normalized())
         else:
             QGraphicsView.mouseMoveEvent(self, event)
 

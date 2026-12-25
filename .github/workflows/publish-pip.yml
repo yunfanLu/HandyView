@@ -1,29 +1,27 @@
-name: Publish to Pip
+name: Publish to PyPI
 
-on: push
+# Manual-only for the fork: publishing the `handyview` package requires the
+# upstream PyPI project (or a renamed package) and a PYPI_API_TOKEN secret.
+on:
+  workflow_dispatch:
 
 jobs:
   build-n-publish:
     runs-on: ubuntu-latest
-    if: startsWith(github.event.ref, 'refs/tags')
 
     steps:
-      - uses: actions/checkout@v2
-      - name: Set up Python 3.8
-        uses: actions/setup-python@v1
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.8
-      - name: Upgrade pip
+          python-version: '3.12'
+      - name: Install build tools
         run: |
-          pip install pip --upgrade
-          pip install wheel
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-      - name: Build and install
-        run: rm -rf .eggs && pip install -e .
-      - name: Build for distribution
-        run: python setup.py sdist bdist_wheel
+          python -m pip install --upgrade pip
+          pip install build
+      - name: Build sdist and wheel
+        run: python -m build
       - name: Publish distribution to PyPI
-        uses: pypa/gh-action-pypi-publish@master
+        uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}

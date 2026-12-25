@@ -4,24 +4,34 @@
 
 ## <div align="center"><b><a href="README.md">English</a> | <a href="README_CN.md">简体中文</a></b></div>
 
+> ✅ **The top goal of this fork is out-of-the-box compatibility on modern systems and current Python.** Verified working:
+>
+> - **UI framework migrated PyQt5 → PySide6 (Qt6)**, removing the problem that PyQt5 has no prebuilt wheel / cannot build on new environments;
+> - **Native Windows 11 on ARM64 (Snapdragon) support** via native ARM64 Python 3.12 + PySide6, instead of the crashing x64-emulated Qt5; x64 Windows, macOS and Linux remain supported;
+> - **Updated for current dependencies**: Pillow 13 (`Image.Resampling`), NumPy 2 and the Qt6 Multimedia API changes;
+> - **More robust startup**: the main window opens with no image / an empty folder, plus one-click launchers `运行HandyView.bat` and `HandyView.vbs`;
+> - Passes `compileall` and an offscreen smoke test (launch, browsing, zoom, tab switching, two-view comparison).
+>
+> Runtime: **Python 3.10 – 3.13**; dependencies in [`requirements.txt`](./requirements.txt) (`PySide6`, `Pillow`, `imagehash`).
+
+> 🍴 **Actively maintained fork**: This repository is forked from the original project [xinntao/HandyView](https://github.com/xinntao/HandyView), which has not been maintained for years. It is maintained by [**@yunfanLu**](https://github.com/yunfanLu); issues, dependency updates, packaging and releases will continue here. Credits for the original idea, features, icons and code go to the original author. This fork keeps the MIT license.
+
 <div align="center">
 
-[![download](https://img.shields.io/github/downloads/xinntao/HandyView/total)](https://github.com/xinntao/HandyView/releases)
-![visitors](https://visitor-badge.glitch.me/badge?page_id=xinntao/HandyView)
+[![download](https://img.shields.io/github/downloads/yunfanLu/HandyView/total)](https://github.com/yunfanLu/HandyView/releases)
+![visitors](https://visitor-badge.glitch.me/badge?page_id=yunfanLu/HandyView)
+[![license](https://img.shields.io/github/license/yunfanLu/HandyView)](https://github.com/yunfanLu/HandyView/blob/master/LICENSE)
+[![fork](https://img.shields.io/badge/fork-xinntao%2FHandyView-blue)](https://github.com/xinntao/HandyView)
 [![PyPI](https://img.shields.io/pypi/v/handyview)](https://pypi.org/project/handyview/)
-[![license](https://img.shields.io/github/license/xinntao/HandyView)](https://github.com/xinntao/HandyView/blob/master/LICENSE)
-[![python lint](https://github.com/xinntao/HandyView/actions/workflows/pylint.yml/badge.svg)](https://github.com/xinntao/HandyView/blob/master/.github/workflows/pylint.yml)
-[![Publish-pip](https://github.com/xinntao/HandyView/actions/workflows/publish-pip.yml/badge.svg)](https://github.com/xinntao/HandyView/blob/master/.github/workflows/publish-pip.yml)
-[![Release](https://github.com/xinntao/HandyView/actions/workflows/release.yml/badge.svg)](https://github.com/xinntao/HandyView/blob/master/.github/workflows/release.yml)
 
  </div>
 
 <div align="center">
 
-  🔻[**Executable files**](https://github.com/xinntao/HandyView/releases) **|** 🔧[**Installation**](#-Installation)  **|** 📕[**使用说明**](docs)
+  🔻[**Executable files (fork releases)**](https://github.com/yunfanLu/HandyView/releases) **|** 🔧[**Installation**](#-Installation)  **|** 📕[**使用说明**](docs) **|** 🧬[**Upstream project**](https://github.com/xinntao/HandyView)
  </div>
 
-HandyView is a **handy image viewer** for convenient viewing and comparing. It is developed with PyQt5.
+HandyView is a **handy image viewer** for convenient viewing and comparing. It is developed with PySide6 (Qt6; earlier versions used PyQt5).
 
 ---
 
@@ -34,13 +44,13 @@ HandyView is a **handy image viewer** for convenient viewing and comparing. It i
 
 ### <img src="https://upload.wikimedia.org/wikipedia/commons/8/8d/Windows_darkblue_2012.svg" alt="Windows" height="28">
 
-1. Download the pre-compiled executable zip file from the [release page](https://github.com/xinntao/HandyView/releases).
+1. Download the pre-compiled executable zip file from [this fork's release page](https://github.com/yunfanLu/HandyView/releases). Early fork releases may not have new binaries yet; in that case run from source as described below, or use the older binaries on the [upstream release page](https://github.com/xinntao/HandyView/releases).
 2. Unzip the file
 3. Set HandyView as the default image viewer, so that you can **double-click the image to open** HandyView.
 
 ### <img src="https://user-images.githubusercontent.com/11482921/171234862-5a54e430-7c07-4976-9ac8-ce8dbf520a17.png" alt="MacOS" height="24">
 
-1. Download the handyviewer.dmg from the [release page](https://github.com/xinntao/HandyView/releases) and install.
+1. Download the handyviewer.dmg from the [fork release page](https://github.com/yunfanLu/HandyView/releases) (or the [upstream release page](https://github.com/xinntao/HandyView/releases) for older builds) and install.
 2. If you fail to install the app, you may first need to [disable gatekeeper](https://disable-gatekeeper.github.io/) first. You should be aware of the risk of [disabling gatekeeper](https://disable-gatekeeper.github.io/).
 3. Set HandyView as the default image viewer (use `cmd+i`), so that you can **double-click the image to open** HandyView.
 
@@ -48,7 +58,7 @@ HandyView is a **handy image viewer** for convenient viewing and comparing. It i
 
 I used the early version of HandyView on Ubuntu. The current version is not tested on Ubuntu and may be out-of-date.
 
-1. Clone this repo `git clone https://github.com/xinntao/HandyView.git`
+1. Clone this repo `git clone https://github.com/yunfanLu/HandyView.git`
 1. How to double click to open an image
     1. Modify the HandyView.desktop file - *Exec & Icon*
     1. Copy the .desktop file to `/usr/share/applications`
@@ -64,10 +74,20 @@ For python user, you can also launch HandyView from the command line:
 1. Clone repo and install dependent packages
 
     ```bash
-    git clone https://github.com/xinntao/HandyView.git
+    git clone https://github.com/yunfanLu/HandyView.git
     cd HandyView
     pip install -r requirements.txt
     ```
+
+> **Windows 11 on ARM (Snapdragon / ARM64) note**: PyQt5 only ships x64 Qt 5.15.2 binaries, which segfault when creating a `QApplication` under the x64 emulation layer on ARM64 Windows, and there is no ARM64 PyQt5 wheel (building from source requires a local Qt/qmake). This fork migrates the UI to **PySide6 (Qt6), which provides native ARM64 wheels**. A recommended ARM64 setup with [uv](https://docs.astral.sh/uv/):
+>
+> ```powershell
+> uv venv --python cpython-3.12.15-windows-aarch64-none .venv
+> uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+> .venv\Scripts\python.exe -m handyview.handyviewer [image_path]
+> ```
+>
+> On Windows you can also just double-click **`运行HandyView.bat`** in the repository root (it creates the environment automatically and keeps a console for logs), or use the console-less **`HandyView.vbs`**. Both accept an image/folder dropped onto the icon.
 
 2. Run
 
@@ -137,6 +157,7 @@ The basic operation (such as shortcut keys) could be found in the *Help* button 
 
 ## :books: References
 
+- [Qt for Python (PySide6) doc](https://doc.qt.io/qtforpython-6/)
 - [Qt5 doc](https://doc.qt.io/qt-5/)
 - [PyQt5 doc](https://doc.qt.io/qtforpython/api.html)
 - [Qt Key](https://doc.qt.io/archives/qtjambi-4.5.2_01/com/trolltech/qt/core/Qt.Key.html)

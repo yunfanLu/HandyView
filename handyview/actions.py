@@ -1,6 +1,5 @@
 from os import path as osp
-from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import QAction
+from PySide6.QtGui import QAction, QIcon
 
 from handyview.utils import ROOT_DIR
 

@@ -1,7 +1,7 @@
 import os
-from PyQt5 import QtCore
-from PyQt5.QtGui import QColor, QImage, QPainter, QPen, QPixmap
-from PyQt5.QtWidgets import QApplication, QGridLayout, QSplitter, QWidget
+from PySide6 import QtCore
+from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
+from PySide6.QtWidgets import QApplication, QGridLayout, QSplitter, QWidget
 
 from handyview.view_scene import HVScene, HVView
 from handyview.widgets import ColorLabel, HVLable, show_msg
@@ -217,6 +217,9 @@ class Canvas(QWidget):
                 self.comparison_label.setStyleSheet('QLabel {color : black;}')
 
     def show_image(self, init=False):
+        # empty library: nothing to render yet
+        if not self.db.path_list or not self.db.path_list[0]:
+            return
         interval_mode = (self.db.get_folder_len() == 1)
         for idx, qscene in enumerate(self.qscenes):
             qview = self.qviews[idx]

@@ -47,6 +47,10 @@ class HVDB():
 
     def get_init_path_list(self):
         """get path list when first launch (double click or from cmd)"""
+        # launch without an image/folder: start from an empty library
+        if not self.init_path:
+            self.folder_list[0] = None
+            return
         # if init_path is a folder, try to get the first image
         if os.path.isdir(self.init_path):
             self.recursive_scan_folder = True
@@ -134,8 +138,13 @@ class HVDB():
         return self.is_same_len, img_len_list
 
     def update_path_list(self):
+        # empty library (launched without an image)
+        if not self.folder_list or self.folder_list[0] is None:
+            return True, [0]
         if self.recursive_scan_folder is False:
             for idx, folder in enumerate(self.folder_list):
+                if folder is None:
+                    continue
                 paths = get_img_list(folder, self._include_names, self._exclude_names, self._exact_exclude_names)
                 self.path_list[idx] = paths
                 self.file_size_list[idx] = [None] * len(paths)

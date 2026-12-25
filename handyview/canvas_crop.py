@@ -1,9 +1,9 @@
 import os
 import subprocess
 import sys
-from PyQt5.QtCore import QSize
-from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import (QComboBox, QGridLayout, QGroupBox, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+from PySide6.QtCore import QSize
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (QComboBox, QGridLayout, QGroupBox, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                              QPushButton, QScrollArea, QVBoxLayout, QWidget)
 from shutil import rmtree
 from time import localtime, strftime
@@ -29,16 +29,23 @@ class CanvasCrop(QWidget):
         # initialize widgets and layout
         self.init_widgets_layout()
 
-        # get patch and rect folder
-        self.patch_folder = os.path.join(os.path.dirname(self.db.path_list[0][0]), os.pardir, 'crop_patch')
-        self.rect_folder = os.path.join(os.path.dirname(self.db.path_list[0][0]), os.pardir, 'draw_rect')
+        # get patch and rect folder (not available for an empty library)
+        first_dir = self._first_image_dir()
+        self.patch_folder = os.path.join(first_dir, os.pardir, 'crop_patch')
+        self.rect_folder = os.path.join(first_dir, os.pardir, 'draw_rect')
+
+    def _first_image_dir(self):
+        if self.db.path_list and self.db.path_list[0]:
+            return os.path.dirname(self.db.path_list[0][0])
+        return os.getcwd()
 
     def update_db(self, db):
         # after the "open" action, the db also changes
         self.db = db  # database
         # get patch and rect folder
-        self.patch_folder = os.path.join(os.path.dirname(self.db.path_list[0][0]), os.pardir, 'crop_patch')
-        self.rect_folder = os.path.join(os.path.dirname(self.db.path_list[0][0]), os.pardir, 'draw_rect')
+        first_dir = self._first_image_dir()
+        self.patch_folder = os.path.join(first_dir, os.pardir, 'crop_patch')
+        self.rect_folder = os.path.join(first_dir, os.pardir, 'draw_rect')
 
     def init_widgets_layout(self):
         # show thumbnails

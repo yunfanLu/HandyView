@@ -9,6 +9,6 @@ pyinstaller -D handyview/handyviewer.py \
   --noconfirm \
   --hidden-import="PIL.Image" \
   --hidden-import="PIL.ImageDraw" \
-  --hidden-import="PyQt5.QtMultimedia" \
-  --hidden-import="PyQt5.QtMultimediaWidgets" \
+  --hidden-import="PySide6.QtMultimedia" \
+  --hidden-import="PySide6.QtMultimediaWidgets" \
   --hidden-import="imagehash"

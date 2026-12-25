@@ -2,9 +2,9 @@
 
 Use `pyinstaller` to compile to executable program, so that you can **double-click the image to open** the HandyView.
 
-1. Use pyinstaller to build
+1. Use pyinstaller to build (run in Git-Bash / WSL, or execute the equivalent command in `pyinstaller_install_win.sh`)
    ```bash
-    ./pyinstaller_install.sh
+    ./pyinstaller_install_win.sh
    ```
 2. Choose the `dist/handyview/handyviewer.exe` as the default image viewer
 
@@ -14,7 +14,7 @@ Use `pyinstaller` to compile to executable program, so that you can **double-cli
 Using Anaconda for building will produce app with a very large file size, so we recommend using virtualenv to build the app.
 1. Clone the repo
    ```bash
-   git clone https://github.com/xinntao/HandyView.git
+   git clone https://github.com/yunfanLu/HandyView.git
    cd HandyView
    ```
 2. Prepare virtualenv
@@ -23,6 +23,7 @@ Using Anaconda for building will produce app with a very large file size, so we 
    virtualenv venv
    source venv/bin/activate
    pip install -r requirements.txt
+   pip install pyinstaller
    ```
 3. Use pyinstaller to build
    ```bash

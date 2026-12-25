@@ -1,8 +1,8 @@
 import os
 import sys
-from PyQt5 import QtCore
-from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import (QApplication, QDockWidget, QFileDialog, QGridLayout, QInputDialog, QLabel, QLineEdit,
+from PySide6 import QtCore
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QGridLayout, QInputDialog, QLabel, QLineEdit,
                              QMainWindow, QTabWidget, QToolBar, QVBoxLayout, QWidget)
 
 import handyview.actions as actions
@@ -81,12 +81,12 @@ class MainWindow(QMainWindow):
         super(MainWindow, self).__init__()
         self.empty = False
         if init_path is None:
-            # get initial path
-            try:
+            # get initial path from command line; launch with an empty window
+            # when no image/folder is provided
+            if len(sys.argv) > 1:
                 init_path = sys.argv[1]
-            except IndexError:
-                # show the icon image
-                init_path = os.path.join(ROOT_DIR, 'icon.png')
+            else:
+                init_path = ''
                 self.empty = True
         # initialize HVDB (handyview database), which stores the path info
         self.hvdb = HVDB(init_path)
@@ -439,7 +439,7 @@ class MainWindow(QMainWindow):
         msg = MessageDialog(self, instruct_text, instruct_text_cn)
         # msg.setStyleSheet('QLabel{min-width:500 px; font-size: 20px;}')
         msg.setWindowTitle('Instructions')
-        msg.exec_()
+        msg.exec()
 
     def set_fingerprint(self):
         if self.center_canvas.canvas.show_fingerprint:
@@ -489,4 +489,4 @@ if __name__ == '__main__':
     # change status bar info
     # mainwindow.set_statusbar(f'Screen: {screen.name()} with size {size.width()} x {size.height()}.')
 
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

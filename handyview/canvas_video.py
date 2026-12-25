@@ -1,11 +1,11 @@
 import gc
 import os
-from PyQt5 import QtCore
-from PyQt5.QtCore import QSize, Qt, QUrl
-from PyQt5.QtGui import QColor
-from PyQt5.QtMultimedia import QMediaContent, QMediaPlayer
-from PyQt5.QtMultimediaWidgets import QGraphicsVideoItem
-from PyQt5.QtWidgets import QApplication, QFileDialog, QGridLayout, QHBoxLayout, QPushButton, QSlider, QStyle, QWidget
+from PySide6 import QtCore
+from PySide6.QtCore import QSize, Qt, QUrl
+from PySide6.QtGui import QColor
+from PySide6.QtMultimedia import QMediaMetaData, QMediaPlayer
+from PySide6.QtMultimediaWidgets import QGraphicsVideoItem
+from PySide6.QtWidgets import QApplication, QFileDialog, QGridLayout, QHBoxLayout, QPushButton, QSlider, QStyle, QWidget
 
 from handyview.utils import ROOT_DIR
 from handyview.view_scene import HVScene, HVView
@@ -44,7 +44,7 @@ class CanvasVideo(QWidget):
             self.player2.setVideoOutput(self.videoitem2)
 
             # signal-slot
-            self.player1.stateChanged.connect(self.mediaStateChanged)
+            self.player1.playbackStateChanged.connect(self.mediaStateChanged)
             self.player1.positionChanged.connect(self.positionChanged)
             self.player1.durationChanged.connect(self.durationChanged)
 
@@ -61,7 +61,9 @@ class CanvasVideo(QWidget):
         self.init_player()
         # open the first video file
         self.video_file = self._open_one_file()
-        self.player1.setMedia(QMediaContent(QUrl.fromLocalFile(self.video_file)))
+        if not self.video_file:
+            return
+        self.player1.setSource(QUrl.fromLocalFile(self.video_file))
         height, width = self.videoitem1.size().height(), self.videoitem1.size().width()
         self.qscenes[0].set_width_height(width, height)
         # put video always in the center of a QGraphicsView
@@ -69,7 +71,9 @@ class CanvasVideo(QWidget):
 
         # open the second video file
         self.video_file2 = self._open_one_file()
-        self.player2.setMedia(QMediaContent(QUrl.fromLocalFile(self.video_file2)))
+        if not self.video_file2:
+            return
+        self.player2.setSource(QUrl.fromLocalFile(self.video_file2))
 
         self.playButton.setEnabled(True)
         self.syncButton.setEnabled(True)
@@ -88,23 +92,24 @@ class CanvasVideo(QWidget):
         except Exception:
             history = '.'
         key, ok = QFileDialog.getOpenFileName(self, 'Open Video', history)
-        if ok:
-            # save history
-            try:
-                with open(os.path.join(ROOT_DIR, 'history.txt'), 'r') as f:
-                    lines = f.readlines()
-                    lines = [line.strip() for line in lines]
-                    if len(lines) == 5:
-                        del lines[-1]
-            except Exception:
-                lines = []
-            # add the new record to the first line
-            if key not in lines:
-                lines.insert(0, key)
-            with open(os.path.join(ROOT_DIR, 'history.txt'), 'w') as f:
-                for line in lines:
-                    f.write(f'{line}\n')
-            return key
+        if not ok:
+            return None
+        # save history
+        try:
+            with open(os.path.join(ROOT_DIR, 'history.txt'), 'r') as f:
+                lines = f.readlines()
+                lines = [line.strip() for line in lines]
+                if len(lines) == 5:
+                    del lines[-1]
+        except Exception:
+            lines = []
+        # add the new record to the first line
+        if key not in lines:
+            lines.insert(0, key)
+        with open(os.path.join(ROOT_DIR, 'history.txt'), 'w') as f:
+            for line in lines:
+                f.write(f'{line}\n')
+        return key
 
     def init_widgets_layout(self):
         # QGraphicsView - QGraphicsScene - QPixmap
@@ -220,34 +225,38 @@ class CanvasVideo(QWidget):
         elif event.key() == QtCore.Qt.Key_F11:
             self.parent.switch_fullscreen()
 
+    @staticmethod
+    def _resolution_str(player):
+        resolution = player.metaData().value(QMediaMetaData.Key.Resolution)
+        if resolution is not None and resolution.isValid():
+            return f'Resolution : {resolution.width()} x {resolution.height()}'
+        return 'Resolution : None'
+
     def show_video_info(self):
+        if not hasattr(self, 'player1'):
+            return
         if self.flag_show_info is True:
-            # if not self.info_text:
-            if self.player1.metaData('Resolution') is not None:
-                resolution_str1 = (f"Resolution : {self.player1.metaData('Resolution').width()} "
-                                   f"x {self.player1.metaData('Resolution').height()}")
-            else:
-                resolution_str1 = ('Resolution : None')
-            if self.player2.metaData('Resolution') is not None:
-                resolution_str2 = (f"Resolution : {self.player2.metaData('Resolution').width()} "
-                                   f"x {self.player2.metaData('Resolution').height()}")
-            else:
-                resolution_str2 = ('Resolution : None')
+            meta1 = self.player1.metaData()
+            meta2 = self.player2.metaData()
+
+            def meta_value(meta, key):
+                value = meta.value(key)
+                return 'None' if value is None else str(value)
 
             self.info_text = [
                 f'Title      : {os.path.basename(self.video_file)}',
-                resolution_str1,
-                f"Duration   : {str(self.player1.metaData('Duration'))}",
-                f"FrameRate  : {str(self.player1.metaData('VideoFrameRate'))}",
-                f"BitRate    : {str(self.player1.metaData('VideoBitRate'))}",
-                f"Video Codec: {str(self.player1.metaData('VideoCodec'))}",
+                self._resolution_str(self.player1),
+                f"Duration   : {meta_value(meta1, QMediaMetaData.Key.Duration)}",
+                f"FrameRate  : {meta_value(meta1, QMediaMetaData.Key.VideoFrameRate)}",
+                f"BitRate    : {meta_value(meta1, QMediaMetaData.Key.VideoBitRate)}",
+                f"Video Codec: {meta_value(meta1, QMediaMetaData.Key.VideoCodec)}",
                 '',
                 f'Title      : {os.path.basename(self.video_file2)}',
-                resolution_str2,
-                f"Duration   : {str(self.player2.metaData('Duration'))}",
-                f"FrameRate  : {str(self.player2.metaData('VideoFrameRate'))}",
-                f"BitRate    : {str(self.player2.metaData('VideoBitRate'))}",
-                f"Video Codec: {str(self.player2.metaData('VideoCodec'))}",
+                self._resolution_str(self.player2),
+                f"Duration   : {meta_value(meta2, QMediaMetaData.Key.Duration)}",
+                f"FrameRate  : {meta_value(meta2, QMediaMetaData.Key.VideoFrameRate)}",
+                f"BitRate    : {meta_value(meta2, QMediaMetaData.Key.VideoBitRate)}",
+                f"Video Codec: {meta_value(meta2, QMediaMetaData.Key.VideoCodec)}",
             ]
             self.qviews[0].set_shown_text(self.info_text)
             self.flag_show_info = False

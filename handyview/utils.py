@@ -171,12 +171,13 @@ def crop_images(img_list,
         # enlarge patch if necessary
         if enlarge_ratio > 1:
             w, h = patch.size
+            resampling = getattr(Image, 'Resampling', Image)
             if interpolation == 'bicubic':
-                interpolation = Image.BICUBIC
+                interpolation = resampling.BICUBIC
             elif interpolation == 'bilinear':
-                interpolation = Image.BILINEAR
+                interpolation = resampling.BILINEAR
             elif interpolation == 'nearest':
-                interpolation = Image.NEAREST
+                interpolation = resampling.NEAREST
             patch = patch.resize((w * enlarge_ratio, h * enlarge_ratio), resample=interpolation)
         patch.save(os.path.join(patch_folder, base_name + '_patch.png'))
 
