@@ -25,7 +25,8 @@ jobs:
             libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 \
             libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
             libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
-            libxcb-xkb1 libxkbcommon-x11-0
+            libxcb-xkb1 libxkbcommon-x11-0 \
+            libva2 libva-drm2 libva-x11-2 libavcodec-dev
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -40,6 +41,11 @@ jobs:
 
       - name: Syntax check (compileall)
         run: python -m compileall -q handyview
+
+      - name: Import all modules (incl. Qt Multimedia)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -c "import handyview.handyviewer; import handyview.canvas_video; print('imports OK')"
 
       - name: Offscreen smoke test
         env:
